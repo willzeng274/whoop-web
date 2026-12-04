@@ -16,10 +16,13 @@ export function Rings({ rings }: { rings: Ring[] }) {
         return (
           <g key={index}>
             <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={ring.color} strokeOpacity={0.18} strokeWidth={stroke} />
-            <circle
-              cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={ring.color} strokeWidth={stroke}
-              strokeLinecap="round" strokeDasharray={`${circumference * fraction} ${circumference}`}
-            />
+            {/* A zero-length round-capped stroke still paints a dot; draw nothing instead. */}
+            {fraction > 0 && (
+              <circle
+                cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={ring.color} strokeWidth={stroke}
+                strokeLinecap="round" strokeDasharray={`${circumference * fraction} ${circumference}`}
+              />
+            )}
           </g>
         );
       })}
@@ -39,6 +42,8 @@ export function Bars({
   const width = 100 / Math.max(bars.length, 1);
   return (
     <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="w-full" style={{ height }} aria-hidden>
+      <line x1={0} x2={100} y1={height - 0.5} y2={height - 0.5}
+        stroke="white" strokeWidth={1} vectorEffect="non-scaling-stroke" opacity={0.12} />
       {bars.map((bar, index) =>
         bar.value == null ? null : (
           <rect
